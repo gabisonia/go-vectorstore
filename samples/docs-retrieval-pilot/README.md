@@ -1,6 +1,6 @@
 # Documentation retrieval pilot
 
-This is a separate Go 1.25+ application pinned to the **published v0.5.0** module,
+This is a separate Go 1.26+ application pinned to the **published v1.0.0** module,
 with no local `replace`. It turns this repository's Markdown docs into a small
 semantic search workload and writes a reproducible JSON report. It uses SQLite
 with packed vector projections and exact cosine search, plus the local
@@ -15,9 +15,8 @@ run, per-query judgments, observed latency and a documented retrieval miss.
 ## Run
 
 Use the existing [shared Aspire AppHost](../aspire-services/README.md), Aspire CLI
-17.0.0, a current security-patched Go 1.26+ toolchain and Docker. The pilot itself
-remains a Go 1.25+ consumer; only the AppHost requires Go 1.26+. From the repository
-root:
+17.0.0, a current security-patched Go 1.26+ toolchain and Docker. Run from the
+repository root:
 
 ```sh
 VECTORSTORE_SAMPLE=docs-retrieval-pilot PILOT_REVISION="$(git rev-parse HEAD)" \
@@ -193,7 +192,7 @@ Tests use local HTTP fixtures and real SQLite for ingestion, unchanged-vector
 reuse, updates/deletions, identity refusals, rankings and full backup/reopen.
 They also check metric math, Unicode windows, invalid judgments, ownership/WAL
 guards and embedding count/dimension/zero-vector/cancellation errors. Required CI
-tests this isolated module on Go 1.25/current and scans its dependencies; weekly
-scans include it. Root `go test ./...` does not traverse nested modules.
+tests this isolated module on Go 1.26 and the current stable release. Both required
+CI and weekly scans check its dependencies. Root `go test ./...` does not traverse nested modules.
 `bash scripts/verify-aspire.sh` also restores/builds/vets the shared AppHost without
 starting services or downloading models.
