@@ -377,7 +377,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        go: ['1.25.x', stable]
+        go: ['1.26.x', stable]
     defaults:
       run:
         working-directory: samples/docs-retrieval-pilot
