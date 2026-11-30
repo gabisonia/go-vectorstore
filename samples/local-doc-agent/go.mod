@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/gabisonia/go-vectorstore v0.5.0
 	github.com/microsoft/agent-framework-go v0.3.1
-	github.com/openai/openai-go/v3 v3.105.0
+	github.com/openai/openai-go/v3 v3.108.0
 )
 
 require (
