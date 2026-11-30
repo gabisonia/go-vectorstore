@@ -3,7 +3,7 @@
 `VERSION` selects the source version being prepared or tagged. A version is
 available to consumers only after its immutable tag/release is published; consult
 [GitHub releases](https://github.com/gabisonia/go-vectorstore/releases). Source on
-master may be newer than the latest tag. The [v1.0.0 release](https://github.com/gabisonia/go-vectorstore/releases/tag/v1.0.0)
+master may be newer than the latest tag. The [v1.0.1 release](https://github.com/gabisonia/go-vectorstore/releases/tag/v1.0.1)
 requires Go 1.26+. Azure AI Search and Pinecone ship as separate modules.
 Consult the changelog for changes since the previous tag. See the
 [v0.5.0 compatibility review](release-0.5.md) and [upgrade guide](upgrading.md).
