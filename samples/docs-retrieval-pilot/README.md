@@ -1,6 +1,6 @@
 # Documentation retrieval pilot
 
-This is a separate Go 1.26+ application pinned to the **published v1.0.0** module,
+This is a separate Go 1.26+ application pinned to the **published v1.0.1** module,
 with no local `replace`. It turns this repository's Markdown docs into a small
 semantic search workload and writes a reproducible JSON report. It uses SQLite
 with packed vector projections and exact cosine search, plus the local
