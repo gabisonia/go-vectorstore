@@ -2,7 +2,7 @@
 
 > Go vector-store library inspired by Microsoft.Extensions.VectorData, with typed model collections, native keys/data, named vectors and automatic embeddings across memory, SQLite, Redis, bounded Qdrant snapshots and PostgreSQL/pgvector.
 
-Published v1.0.1 requires Go 1.26+. v0.5.0 supports Go 1.25. Run repository
+The checkout is preparing v1.0.2. Published v1.0.1 requires Go 1.26+. v0.5.0 supports Go 1.25. Run repository
 samples from the matching source checkout and check isolated modules' own go.mod.
 Prefer typed model APIs for new applications. Original PostgreSQL Record APIs remain supported. Choose a
 provider using its reported capabilities; accepted schema hints do not imply ANN

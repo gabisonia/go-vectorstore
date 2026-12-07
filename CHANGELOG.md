@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.2 — 2026-12-07
+
+- Update the Redis client (`github.com/redis/go-redis/v9`) from v9.24.0 to v9.24.1 and the SQLite driver (`modernc.org/sqlite`) from v1.63.0 to v1.64.0. Applications on v1.0.1 can upgrade directly. The public API, storage formats and Go 1.26 minimum are unchanged.
+
 ## v1.0.1 — 2026-11-30
 
 [Release notes](https://github.com/gabisonia/go-vectorstore/releases/tag/v1.0.1).

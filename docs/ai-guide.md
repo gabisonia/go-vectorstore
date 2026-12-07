@@ -7,6 +7,8 @@ ensure that a tool reads its documentation or instruction files.
 
 ## Version and starting point
 
+The checkout is preparing v1.0.2.
+
 This quickstart uses the published **v1.0.1** root module and requires Go 1.26
 or later. Start in an empty directory. If you already have a Go module, skip
 the initialization line.
