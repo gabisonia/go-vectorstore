@@ -17,7 +17,7 @@ go get github.com/gabisonia/go-vectorstore@v1.0.1
 ## Using the library
 
 - [Production operation](production.md): connections, permissions, deadlines, retries, backups and workload validation
-- [Documentation retrieval pilot](../samples/docs-retrieval-pilot/README.md): published v1.0.0 consumer, local embeddings, quality/load reports and offline restore drill
+- [Documentation retrieval pilot](../samples/docs-retrieval-pilot/README.md): published v1.0.1 consumer, local embeddings, quality/load reports and offline restore drill
 - [Compatibility and releases](releases.md): patch policy, storage compatibility and release validation
 - [v0.5.0 compatibility review](release-0.5.md): candidate API changes, persisted data and release evidence
 - [Security policy](../SECURITY.md): private reporting, supported versions and scheduled checks
