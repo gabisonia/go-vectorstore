@@ -1,7 +1,8 @@
 # Local documentation agent
 
 A small working agent that researches local Markdown documents. It combines
-Microsoft Agent Framework Go v0.2.0, go-vectorstore v0.5.0, SQLite, and Ollama.
+Microsoft Agent Framework Go, go-vectorstore, SQLite, and Ollama. The sample
+[go.mod](go.mod) pins the framework and library versions.
 There is no cloud account or paid API key in the default configuration.
 
 This is an isolated Go 1.26+ module. The main library keeps its own dependencies
