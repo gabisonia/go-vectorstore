@@ -3,13 +3,13 @@ module github.com/gabisonia/go-vectorstore/samples/local-doc-agent
 go 1.26.0
 
 require (
-	github.com/gabisonia/go-vectorstore v1.0.1
-	github.com/microsoft/agent-framework-go v0.3.1
+	github.com/gabisonia/go-vectorstore v1.0.2
+	github.com/microsoft/agent-framework-go v0.4.0
 	github.com/openai/openai-go/v3 v3.111.0
 )
 
 require (
-	github.com/coder/websocket v1.8.15 // indirect
+	github.com/coder/websocket v1.8.16 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/google/uuid v1.6.0 // indirect
@@ -24,5 +24,5 @@ require (
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
-	modernc.org/sqlite v1.63.0 // indirect
+	modernc.org/sqlite v1.64.0 // indirect
 )
