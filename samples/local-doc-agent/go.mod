@@ -3,7 +3,7 @@ module github.com/gabisonia/go-vectorstore/samples/local-doc-agent
 go 1.26.0
 
 require (
-	github.com/gabisonia/go-vectorstore v1.0.2
+	github.com/gabisonia/go-vectorstore v1.0.3
 	github.com/microsoft/agent-framework-go v0.4.0
 	github.com/openai/openai-go/v3 v3.111.0
 )

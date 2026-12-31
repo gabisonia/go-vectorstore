@@ -8,7 +8,7 @@ filters and provider-specific native connectors.
 Install the published library with Go 1.26 or later.
 
 ```sh
-go get github.com/gabisonia/go-vectorstore@v1.0.2
+go get github.com/gabisonia/go-vectorstore@v1.0.3
 ```
 
 [Run your first SQLite search](https://github.com/gabisonia/go-vectorstore#your-first-sqlite-search) from an empty directory, or [try the in-memory example](ai-guide.md#minimal-complete-program). Then [compare provider capabilities](parity.md) or
@@ -17,7 +17,7 @@ go get github.com/gabisonia/go-vectorstore@v1.0.2
 ## Using the library
 
 - [Production operation](production.md): connections, permissions, deadlines, retries, backups and workload validation
-- [Documentation retrieval pilot](../samples/docs-retrieval-pilot/README.md): published v1.0.2 consumer, local embeddings, quality/load reports and offline restore drill
+- [Documentation retrieval pilot](../samples/docs-retrieval-pilot/README.md): published v1.0.3 consumer, local embeddings, quality/load reports and offline restore drill
 - [Compatibility and releases](releases.md): patch policy, storage compatibility and release validation
 - [v0.5.0 compatibility review](release-0.5.md): candidate API changes, persisted data and release evidence
 - [Security policy](../SECURITY.md): private reporting, supported versions and scheduled checks

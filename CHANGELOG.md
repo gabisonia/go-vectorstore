@@ -2,6 +2,8 @@
 
 ## v1.0.3 — 2026-12-31
 
+[Release notes](https://github.com/gabisonia/go-vectorstore/releases/tag/v1.0.3).
+
 - Update `golang.org/x/net` from v0.62.0 to v0.64.0 to address [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051). Processing an invalid hostname could consume excessive CPU. Rebuild applications with a patched Go toolchain (Go 1.26.12, Go 1.27.5 or later) for the corresponding standard library fix.
 - Update pgx to v5.14.0, the MongoDB driver to v2.11.0, Azure SDK `azcore` to v1.24.1 and the Moby client to v0.6.4. Applications can upgrade directly from v1.0.2. The public API, storage formats and Go 1.26 minimum are unchanged.
 
