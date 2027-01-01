@@ -2,7 +2,9 @@
 package chroma
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -126,6 +128,7 @@ func (c *NativeCollection) UpdateDocument(ctx context.Context, id, text string) 
 }
 
 // Get returns vectordata.ErrNotFound for a missing ID.
+// A null embedding coordinate is an invalid record, distinct from numeric zero.
 func (c *NativeCollection) Get(ctx context.Context, id string) (NativePoint, error) {
 	if !validID(id) {
 		return NativePoint{}, vectordata.ErrInvalidRecord
@@ -133,7 +136,7 @@ func (c *NativeCollection) Get(ctx context.Context, id string) (NativePoint, err
 	var out struct {
 		IDs        []string
 		Documents  []*string
-		Embeddings [][]float32
+		Embeddings []json.RawMessage
 		Metadatas  []map[string]any
 	}
 	if err := c.api.Request(ctx, http.MethodPost, c.path+"/get", map[string]any{"ids": []string{id}, "include": []string{"documents", "embeddings", "metadatas"}}, &out, false); err != nil {
@@ -145,10 +148,17 @@ func (c *NativeCollection) Get(ctx context.Context, id string) (NativePoint, err
 	if len(out.IDs) != 1 || out.IDs[0] != id || len(out.Documents) != 1 || out.Documents[0] == nil || len(out.Metadatas) != 1 || len(out.Embeddings) != 1 {
 		return NativePoint{}, vectordata.ErrInvalidRecord
 	}
-	if err := c.validate(out.Embeddings[0]); err != nil {
+	// A numeric array cannot contain the literal null. Check the raw embedding
+	// because encoding/json silently decodes null into a float32 as zero.
+	raw := out.Embeddings[0]
+	var embedding []float32
+	if bytes.Contains(raw, []byte("null")) || json.Unmarshal(raw, &embedding) != nil {
+		return NativePoint{}, vectordata.ErrInvalidRecord
+	}
+	if err := c.validate(embedding); err != nil {
 		return NativePoint{}, err
 	}
-	return NativePoint{id, *out.Documents[0], out.Metadatas[0], out.Embeddings[0]}, nil
+	return NativePoint{id, *out.Documents[0], out.Metadatas[0], embedding}, nil
 }
 
 // Delete removes the given ID.
