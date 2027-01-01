@@ -180,6 +180,7 @@ func (c *NativeCollection) Upsert(ctx context.Context, p NativeDocument) error {
 }
 
 // Get uses a strongly consistent primary-key read.
+// A null vector coordinate returns vectordata.ErrInvalidRecord even when text is nullable.
 func (c *NativeCollection) Get(ctx context.Context, id string) (NativeDocument, error) {
 	if !c.validID(id) {
 		return NativeDocument{}, vectordata.ErrInvalidRecord
@@ -193,8 +194,12 @@ func (c *NativeCollection) Get(ctx context.Context, id string) (NativeDocument, 
 		return NativeDocument{}, vectordata.ErrNotFound
 	}
 	var p NativeDocument
-	if len(rows) != 1 || json.Unmarshal(rows[0][c.s.Key], &p.ID) != nil || p.ID != id || json.Unmarshal(rows[0][c.s.Text], &p.Text) != nil || (p.Text == nil && !c.nullable) || json.Unmarshal(rows[0][c.s.Vector], &p.Vector) != nil {
+	if len(rows) != 1 || json.Unmarshal(rows[0][c.s.Key], &p.ID) != nil || p.ID != id || json.Unmarshal(rows[0][c.s.Text], &p.Text) != nil || (p.Text == nil && !c.nullable) {
 		return NativeDocument{}, vectordata.ErrInvalidRecord
+	}
+	p.Vector, err = nativehttp.DecodeVector(rows[0][c.s.Vector])
+	if err != nil {
+		return NativeDocument{}, err
 	}
 	if err := c.validateVector(p.Vector); err != nil {
 		return NativeDocument{}, err
