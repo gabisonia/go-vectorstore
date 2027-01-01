@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sync/atomic"
 	"testing"
 
@@ -28,7 +29,11 @@ func TestNativeReadContract(t *testing.T) {
 			}
 			switch body.IDs[0] {
 			case "article":
-				fmt.Fprint(w, `{"ids":["article"],"documents":["example"],"metadatas":[{"sequence":9007199254740993}],"embeddings":[[1,0]]}`)
+				fmt.Fprint(w, `{"ids":["article"],"documents":["example"],"metadatas":[{"sequence":9007199254740993,"other":null}],"embeddings":[[1,0]]}`)
+			case "null-coordinate":
+				fmt.Fprint(w, `{"ids":["null-coordinate"],"documents":["example"],"metadatas":[{}],"embeddings":[[1,null]]}`)
+			case "short":
+				fmt.Fprint(w, `{"ids":["short"],"documents":["example"],"metadatas":[{}],"embeddings":[[1]]}`)
 			case "missing":
 				fmt.Fprint(w, `{"ids":[]}`)
 			default:
@@ -45,8 +50,14 @@ func TestNativeReadContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, err := c.Get(t.Context(), "article")
-	if err != nil || p.Metadata["sequence"] != json.Number("9007199254740993") {
-		t.Fatalf("metadata: %+v, %v", p, err)
+	if err != nil || p.Metadata["sequence"] != json.Number("9007199254740993") || !slices.Equal(p.Embedding, []float32{1, 0}) {
+		t.Fatalf("valid point: %+v, %v", p, err)
+	}
+	if p, err := c.Get(t.Context(), "null-coordinate"); !errors.Is(err, vectordata.ErrInvalidRecord) || p.ID != "" || p.Embedding != nil {
+		t.Fatalf("null coordinate: %+v, %v", p, err)
+	}
+	if _, err := c.Get(t.Context(), "short"); !errors.Is(err, vectordata.ErrDimensionMismatch) {
+		t.Fatalf("short embedding: %v", err)
 	}
 	if _, err = c.Get(t.Context(), "missing"); !errors.Is(err, vectordata.ErrNotFound) {
 		t.Fatalf("missing record: %v", err)
