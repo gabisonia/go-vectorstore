@@ -19,6 +19,13 @@ const index = `{"indexDef":{"type":"fulltext-index","sourceName":"parity","param
 	}}}}}}}`
 
 func TestNativeReplies(t *testing.T) {
+	get := func(c *NativeCollection) error {
+		doc, err := c.Get(t.Context(), "id")
+		if err != nil && (doc.ID != "" || doc.Vector != nil) {
+			return fmt.Errorf("partial document on error: %+v", doc)
+		}
+		return err
+	}
 	for _, tc := range []struct {
 		name, reply string
 		run         func(*NativeCollection) error
@@ -26,7 +33,10 @@ func TestNativeReplies(t *testing.T) {
 	}{
 		{"wrong acknowledgement", `{"status":"success","results":["other"]}`, func(c *NativeCollection) error { return c.Delete(t.Context(), "id") }, ErrNativeOutcomeUnknown},
 		{"lost acknowledgement", `{"status":"success"}`, func(c *NativeCollection) error { return c.Delete(t.Context(), "id") }, ErrNativeOutcomeUnknown},
-		{"missing record", `{"status":"success","results":[]}`, func(c *NativeCollection) error { _, err := c.Get(t.Context(), "id"); return err }, vectordata.ErrNotFound},
+		{"missing record", `{"status":"success","results":[]}`, get, vectordata.ErrNotFound},
+		{"null coordinate", `{"status":"success","results":[{"txt":"article","vec":[1,null]}]}`, get, vectordata.ErrInvalidRecord},
+		{"numeric zero", `{"status":"success","results":[{"txt":"null","vec":[1,0]}]}`, get, nil},
+		{"short vector", `{"status":"success","results":[{"txt":"article","vec":[1]}]}`, get, vectordata.ErrDimensionMismatch},
 		{"missing score", `{"status":{"failed":0},"hits":[{"id":"seed"}]}`, func(c *NativeCollection) error { _, err := c.Search(t.Context(), []float32{1, 0}, 1, nil); return err }, vectordata.ErrInvalidRecord},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

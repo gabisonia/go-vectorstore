@@ -2,7 +2,6 @@
 package chroma
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -148,12 +147,9 @@ func (c *NativeCollection) Get(ctx context.Context, id string) (NativePoint, err
 	if len(out.IDs) != 1 || out.IDs[0] != id || len(out.Documents) != 1 || out.Documents[0] == nil || len(out.Metadatas) != 1 || len(out.Embeddings) != 1 {
 		return NativePoint{}, vectordata.ErrInvalidRecord
 	}
-	// A numeric array cannot contain the literal null. Check the raw embedding
-	// because encoding/json silently decodes null into a float32 as zero.
-	raw := out.Embeddings[0]
-	var embedding []float32
-	if bytes.Contains(raw, []byte("null")) || json.Unmarshal(raw, &embedding) != nil {
-		return NativePoint{}, vectordata.ErrInvalidRecord
+	embedding, err := nativehttp.DecodeVector(out.Embeddings[0])
+	if err != nil {
+		return NativePoint{}, err
 	}
 	if err := c.validate(embedding); err != nil {
 		return NativePoint{}, err
