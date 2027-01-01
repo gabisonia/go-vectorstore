@@ -30,8 +30,8 @@ github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeORc=
 github.com/felixge/httpsnoop v1.1.0/go.mod h1:Zqxgdd+1Rkcz8euOqdr7lqgCRJztwr5hp9vDSi5UZCE=
-github.com/gabisonia/go-vectorstore v1.0.3 h1:n9OtHvYrpo/0lN2dQZi+BSlMry734/AppaaFFIWG05k=
-github.com/gabisonia/go-vectorstore v1.0.3/go.mod h1:o2JPsEMCv2b7YWoLpjcLNNssKp17RureL5KToP6MAWk=
+github.com/gabisonia/go-vectorstore v1.0.4 h1:TdUF7axxoCqqlz+I5WzDUrSCRk/365/VHXiwrOV+RYE=
+github.com/gabisonia/go-vectorstore v1.0.4/go.mod h1:o2JPsEMCv2b7YWoLpjcLNNssKp17RureL5KToP6MAWk=
 github.com/github/copilot-sdk/go v1.0.35 h1:RbXPX1agHSYngh9G7wBAFN0WnAOXu4VwG18MsjyYTQo=
 github.com/github/copilot-sdk/go v1.0.35/go.mod h1:Vr2C+RFglJeJ4zV7uo0C6YgBEm2rrx9hVZGgXdc50Zg=
 github.com/go-logr/logr v1.4.4 h1:tG4xh9yMsRCAiodLVTxyrkzSZ9+o0L1Kg/+cPVcbP/8=

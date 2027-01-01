@@ -2,7 +2,7 @@ module github.com/gabisonia/go-vectorstore/samples/docs-retrieval-pilot
 
 go 1.26.0
 
-require github.com/gabisonia/go-vectorstore v1.0.3
+require github.com/gabisonia/go-vectorstore v1.0.4
 
 require (
 	github.com/dustin/go-humanize v1.1.0 // indirect
