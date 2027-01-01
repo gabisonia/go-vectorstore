@@ -180,6 +180,7 @@ func (c *NativeCollection) Delete(ctx context.Context, id string) error {
 }
 
 // Get performs a keyed read independently of Search index visibility.
+// A null vector coordinate returns vectordata.ErrInvalidRecord.
 func (c *NativeCollection) Get(ctx context.Context, id string) (NativeDocument, error) {
 	if !validID(id) {
 		return NativeDocument{}, vectordata.ErrInvalidRecord
@@ -193,15 +194,19 @@ func (c *NativeCollection) Get(ctx context.Context, id string) (NativeDocument, 
 	}
 	var row struct {
 		Txt *string
-		Vec []float32
+		Vec json.RawMessage
 	}
 	if len(rows) != 1 || json.Unmarshal(rows[0], &row) != nil || row.Txt == nil {
 		return NativeDocument{}, vectordata.ErrInvalidRecord
 	}
-	if err := c.validate(row.Vec); err != nil {
+	vector, err := nativehttp.DecodeVector(row.Vec)
+	if err != nil {
 		return NativeDocument{}, err
 	}
-	return NativeDocument{id, *row.Txt, row.Vec}, nil
+	if err := c.validate(vector); err != nil {
+		return NativeDocument{}, err
+	}
+	return NativeDocument{id, *row.Txt, vector}, nil
 }
 
 // Search applies an optional exact keyword prefilter inside the KNN request.
