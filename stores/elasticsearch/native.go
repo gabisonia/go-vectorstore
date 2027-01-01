@@ -139,6 +139,7 @@ func (c *NativeIndex) Delete(ctx context.Context, id string) error {
 }
 
 // Get performs a realtime document lookup.
+// A null vector coordinate returns vectordata.ErrInvalidRecord.
 func (c *NativeIndex) Get(ctx context.Context, id string) (NativeDocument, error) {
 	path, err := pathFor(id)
 	if err != nil {
@@ -152,9 +153,12 @@ func (c *NativeIndex) Get(ctx context.Context, id string) (NativeDocument, error
 		return NativeDocument{}, err
 	}
 	var text *string
-	var vector []float32
-	if doc.ID != id || json.Unmarshal(doc.Source[c.schema.Text], &text) != nil || text == nil || json.Unmarshal(doc.Source[c.schema.Vector], &vector) != nil {
+	if doc.ID != id || json.Unmarshal(doc.Source[c.schema.Text], &text) != nil || text == nil {
 		return NativeDocument{}, vectordata.ErrInvalidRecord
+	}
+	vector, err := nativehttp.DecodeVector(doc.Source[c.schema.Vector])
+	if err != nil {
+		return NativeDocument{}, err
 	}
 	if err := c.validate(vector); err != nil {
 		return NativeDocument{}, err
