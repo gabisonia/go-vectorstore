@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.4 — 2027-01-01
+
+- Chroma rejects malformed UTF-8 point IDs before sending a request. Previously, JSON encoding could replace invalid bytes and direct an operation to a different ID.
+- Chroma `Get` returns `vectordata.ErrInvalidRecord` for null embedding coordinates. Numeric zeros remain valid coordinates.
+- The shared HTTP client for Chroma, Couchbase, Elasticsearch, Milvus and Weaviate now requires exactly one JSON value when decoding a response. Trailing whitespace is allowed within the 32 MiB limit. For a malformed write acknowledgement, check the provider's `ErrNativeOutcomeUnknown` and verify the outcome before retrying.
+- Correct the Elasticsearch support matrix to describe the tested unfiltered cosine search.
+
+Applications can upgrade directly from v1.0.3. The public API, storage formats and Go 1.26 minimum are unchanged.
+
 ## v1.0.3 — 2026-12-31
 
 [Release notes](https://github.com/gabisonia/go-vectorstore/releases/tag/v1.0.3).
