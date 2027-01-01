@@ -139,19 +139,23 @@ func (c *NativeCollection) Upsert(ctx context.Context, p NativePoint) error {
 }
 
 // Get reads the text and named vector of a UUID-keyed object.
+// A null vector coordinate returns vectordata.ErrInvalidRecord.
 func (c *NativeCollection) Get(ctx context.Context, id uuid.UUID) (NativePoint, error) {
 	var obj struct {
 		ID         uuid.UUID
 		Properties map[string]*string
-		Vectors    map[string][]float32
+		Vectors    map[string]json.RawMessage
 	}
 	if err := c.api.Request(ctx, http.MethodGet, "/objects/"+c.schema.Class+"/"+id.String()+"?include=vector", nil, &obj, false); err != nil {
 		return NativePoint{}, err
 	}
 	text := obj.Properties[c.schema.Text]
-	v := obj.Vectors[c.schema.Vector]
 	if text == nil || obj.ID != id {
 		return NativePoint{}, vectordata.ErrInvalidRecord
+	}
+	v, err := nativehttp.DecodeVector(obj.Vectors[c.schema.Vector])
+	if err != nil {
+		return NativePoint{}, err
 	}
 	if err := c.validate(v); err != nil {
 		return NativePoint{}, err
