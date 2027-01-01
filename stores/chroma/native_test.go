@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 
 	"github.com/gabisonia/go-vectorstore/vectordata"
@@ -55,5 +56,46 @@ func TestNativeReadContract(t *testing.T) {
 	}
 	if err = c.Upsert(t.Context(), NativePoint{ID: "a", Embedding: []float32{1}}); !errors.Is(err, vectordata.ErrDimensionMismatch) {
 		t.Fatalf("wrong dimensions: %v", err)
+	}
+}
+
+func TestNativePointIDs(t *testing.T) {
+	const valid = "café\uFFFD"
+	var requests atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			fmt.Fprint(w, `{"id":"313939d8-0101-4a0a-8000-000000000001","name":"articles","configuration_json":{"hnsw":{"space":"cosine"}}}`)
+			return
+		}
+		requests.Add(1)
+		var body struct{ IDs []string }
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || len(body.IDs) != 1 || body.IDs[0] != valid {
+			t.Errorf("unexpected IDs %q, decode error %v", body.IDs, err)
+		}
+	}))
+	defer srv.Close()
+	ctx := t.Context()
+	c, err := AttachNative(ctx, srv.URL, NativeSchema{Collection: "articles", Dimensions: 2}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"", "café\xff", "café\xfe"} {
+		_, getErr := c.Get(ctx, id)
+		for op, err := range map[string]error{
+			"get":    getErr,
+			"upsert": c.Upsert(ctx, NativePoint{ID: id, Embedding: []float32{1, 0}}),
+			"update": c.UpdateDocument(ctx, id, "text"),
+			"delete": c.Delete(ctx, id),
+		} {
+			if !errors.Is(err, vectordata.ErrInvalidRecord) {
+				t.Errorf("%s(%q) returned %v", op, id, err)
+			}
+		}
+	}
+	if got := requests.Load(); got != 0 {
+		t.Fatalf("invalid IDs sent %d requests", got)
+	}
+	if err := c.Delete(ctx, valid); err != nil || requests.Load() != 1 {
+		t.Fatalf("valid ID sent %d requests, error %v", requests.Load(), err)
 	}
 }
