@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/gabisonia/go-vectorstore/internal/nativehttp"
 	"github.com/gabisonia/go-vectorstore/vectordata"
@@ -23,6 +24,7 @@ type NativeSchema struct {
 
 // NativeCollection is bound to a physical collection ID. Recreating a
 // collection under its old name requires attaching a new handle.
+// Point IDs must be nonempty UTF-8 strings.
 type NativeCollection struct {
 	api        *nativehttp.Client
 	path       string
@@ -93,10 +95,15 @@ func (c *NativeCollection) validate(v []float32) error {
 	return err
 }
 
+// JSON encoding would replace invalid UTF-8 and could address a different point.
+func validID(id string) bool {
+	return id != "" && utf8.ValidString(id)
+}
+
 // Upsert writes a document and embedding. Supplied metadata follows Chroma's
 // native update rules for existing keys.
 func (c *NativeCollection) Upsert(ctx context.Context, p NativePoint) error {
-	if p.ID == "" {
+	if !validID(p.ID) {
 		return vectordata.ErrInvalidRecord
 	}
 	if err := c.validate(p.Embedding); err != nil {
@@ -112,7 +119,7 @@ func (c *NativeCollection) Upsert(ctx context.Context, p NativePoint) error {
 // UpdateDocument updates the text of an existing ID without resending its
 // embedding. Chroma can acknowledge updates for absent IDs.
 func (c *NativeCollection) UpdateDocument(ctx context.Context, id, text string) error {
-	if id == "" {
+	if !validID(id) {
 		return vectordata.ErrInvalidRecord
 	}
 	return c.api.Request(ctx, http.MethodPost, c.path+"/update", map[string]any{"ids": []string{id}, "documents": []string{text}}, nil, true)
@@ -120,7 +127,7 @@ func (c *NativeCollection) UpdateDocument(ctx context.Context, id, text string) 
 
 // Get returns vectordata.ErrNotFound for a missing ID.
 func (c *NativeCollection) Get(ctx context.Context, id string) (NativePoint, error) {
-	if id == "" {
+	if !validID(id) {
 		return NativePoint{}, vectordata.ErrInvalidRecord
 	}
 	var out struct {
@@ -146,7 +153,7 @@ func (c *NativeCollection) Get(ctx context.Context, id string) (NativePoint, err
 
 // Delete removes the given ID.
 func (c *NativeCollection) Delete(ctx context.Context, id string) error {
-	if id == "" {
+	if !validID(id) {
 		return vectordata.ErrInvalidRecord
 	}
 	return c.api.Request(ctx, http.MethodPost, c.path+"/delete", map[string]any{"ids": []string{id}}, nil, true)
