@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sync/atomic"
 	"testing"
 
@@ -23,6 +24,9 @@ func TestNativeResponses(t *testing.T) {
 		{"trailing whitespace", "write", `{"_id":"key","result":"updated"}` + "\r\n ", 200, nil},
 		{"lost write acknowledgement", "write", "", 503, ErrNativeOutcomeUnknown},
 		{"missing document", "delete", "", 404, &ResponseError{404}},
+		{"null coordinate", "get", `{"_id":"key","_source":{"body":"text","vector":[null,1]}}`, 200, vectordata.ErrInvalidRecord},
+		{"numeric zero", "get", `{"_id":"key","_source":{"body":"text","vector":[0,1],"other":null}}`, 200, nil},
+		{"short vector", "get", `{"_id":"key","_source":{"body":"text","vector":[1]}}`, 200, vectordata.ErrDimensionMismatch},
 		{"empty results", "search", `{"hits":{"hits":[]}}`, 200, nil},
 		{"missing score", "search", `{"hits":{"hits":[{"_id":"key"}]}}`, 200, vectordata.ErrInvalidRecord},
 	} {
@@ -48,6 +52,15 @@ func TestNativeResponses(t *testing.T) {
 				err = index.Upsert(ctx, NativeDocument{"key", "text", []float32{1, 0}})
 			case "delete":
 				err = index.Delete(ctx, "key")
+			case "get":
+				var doc NativeDocument
+				doc, err = index.Get(ctx, "key")
+				if err == nil && !slices.Equal(doc.Vector, []float32{0, 1}) {
+					t.Fatalf("unexpected vector: %v", doc.Vector)
+				}
+				if err != nil && (doc.ID != "" || doc.Vector != nil) {
+					t.Fatalf("partial document on error: %+v", doc)
+				}
 			case "search":
 				_, err = index.Search(ctx, []float32{1, 0}, 1, 10)
 			}
