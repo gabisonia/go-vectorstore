@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 
 	"github.com/gabisonia/go-vectorstore/vectordata"
@@ -17,17 +18,22 @@ func TestNativeResponses(t *testing.T) {
 		want                   error
 	}{
 		{"mismatched write acknowledgement", "write", `{"_id":"other","result":"updated"}`, 200, ErrNativeOutcomeUnknown},
+		{"second JSON value", "write", `{"_id":"key","result":"updated"}{"error":"extra"}`, 200, ErrNativeOutcomeUnknown},
+		{"trailing garbage", "write", `{"_id":"key","result":"updated"}!`, 200, ErrNativeOutcomeUnknown},
+		{"trailing whitespace", "write", `{"_id":"key","result":"updated"}` + "\r\n ", 200, nil},
 		{"lost write acknowledgement", "write", "", 503, ErrNativeOutcomeUnknown},
 		{"missing document", "delete", "", 404, &ResponseError{404}},
 		{"empty results", "search", `{"hits":{"hits":[]}}`, 200, nil},
 		{"missing score", "search", `{"hits":{"hits":[{"_id":"key"}]}}`, 200, vectordata.ErrInvalidRecord},
 	} {
 		t.Run(test.name, func(t *testing.T) {
+			var requests atomic.Int32
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.URL.Path == "/docs/_mapping" {
 					io.WriteString(w, `{"docs":{"mappings":{"properties":{"body":{"type":"text"},"vector":{"type":"dense_vector","dims":2,"similarity":"cosine"}}}}}`)
 					return
 				}
+				requests.Add(1)
 				w.WriteHeader(test.status)
 				io.WriteString(w, test.reply)
 			}))
@@ -44,6 +50,9 @@ func TestNativeResponses(t *testing.T) {
 				err = index.Delete(ctx, "key")
 			case "search":
 				_, err = index.Search(ctx, []float32{1, 0}, 1, 10)
+			}
+			if got := requests.Load(); got != 1 {
+				t.Fatalf("got %d requests after attachment, want 1", got)
 			}
 			if want, ok := test.want.(*ResponseError); ok {
 				var status *ResponseError

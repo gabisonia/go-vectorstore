@@ -29,6 +29,8 @@ func New(endpoint, prefix string, t http.RoundTripper, statusError func(int) err
 	}
 	return &Client{u.Scheme + "://" + u.Host + prefix, &http.Client{Transport: t, Timeout: 30 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, statusError, unknown}, nil
 }
+
+// Request expects exactly one JSON value on success when out is non-nil.
 func (c *Client) Request(ctx context.Context, method, path string, body, out any, write bool) error {
 	var data []byte
 	var err error
@@ -57,13 +59,33 @@ func (c *Client) Request(ctx context.Context, method, path string, body, out any
 				return err
 			}
 		} else if out != nil {
-			decoder := json.NewDecoder(io.LimitReader(resp.Body, 32<<20))
-			decoder.UseNumber()
-			err = decoder.Decode(out)
+			err = decodeResponse(resp.Body, out, 32<<20)
 		}
 	}
 	if write && err != nil {
 		return errors.Join(c.unknownWrite, err)
 	}
 	return err
+}
+
+func decodeResponse(body io.Reader, out any, limit int64) error {
+	// One extra byte distinguishes a real EOF from the size limit.
+	r := &io.LimitedReader{R: body, N: limit + 1}
+	decoder := json.NewDecoder(r)
+	decoder.UseNumber()
+	if err := decoder.Decode(out); err != nil {
+		return err
+	}
+	// Check through the same decoder so buffered trailing data is visible.
+	_, err := decoder.Token()
+	switch {
+	case err == nil:
+		return errors.New("unexpected data after JSON response")
+	case err != io.EOF:
+		return err
+	case r.N == 0:
+		return errors.New("JSON response exceeds size limit")
+	default:
+		return nil
+	}
 }
