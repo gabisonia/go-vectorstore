@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,6 +30,8 @@ func TestNativeResponseContracts(t *testing.T) {
 		{"invalid write input", description, "", "invalid", vectordata.ErrInvalidRecord},
 		{"absent document", description, `{"code":0,"data":[]}`, "get", vectordata.ErrNotFound},
 		{"nullable text", description, `{"code":0,"data":[{"key":"k","body":null,"vec":[1,0]}]}`, "get", nil},
+		{"null coordinate", description, `{"code":0,"data":[{"key":"k","body":null,"vec":[1,null]}]}`, "get", vectordata.ErrInvalidRecord},
+		{"short vector", description, `{"code":0,"data":[{"key":"k","body":null,"vec":[1]}]}`, "get", vectordata.ErrDimensionMismatch},
 		{"omitted text", description, `{"code":0,"data":[{"key":"k","vec":[1,0]}]}`, "get", vectordata.ErrInvalidRecord},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -52,7 +55,14 @@ func TestNativeResponseContracts(t *testing.T) {
 				case "delete":
 					err = c.Delete(ctx, "k")
 				case "get":
-					_, err = c.Get(ctx, "k")
+					var doc NativeDocument
+					doc, err = c.Get(ctx, "k")
+					if err == nil && (doc.Text != nil || !slices.Equal(doc.Vector, []float32{1, 0})) {
+						t.Fatalf("unexpected document: %+v", doc)
+					}
+					if err != nil && (doc.ID != "" || doc.Text != nil || doc.Vector != nil) {
+						t.Fatalf("partial document on error: %+v", doc)
+					}
 				case "invalid":
 					err = c.Upsert(ctx, NativeDocument{ID: strings.Repeat("x", 17), Vector: []float32{1, 0}})
 				}
