@@ -30,6 +30,8 @@ func TestNativeResponseContracts(t *testing.T) {
 		{"invalid write input", description, "", "invalid", vectordata.ErrInvalidRecord},
 		{"absent document", description, `{"code":0,"data":[]}`, "get", vectordata.ErrNotFound},
 		{"nullable text", description, `{"code":0,"data":[{"key":"k","body":null,"vec":[1,0]}]}`, "get", nil},
+		{"null vector", description, `{"code":0,"data":[{"key":"k","body":null,"vec":null}]}`, "get", vectordata.ErrInvalidRecord},
+		{"omitted vector", description, `{"code":0,"data":[{"key":"k","body":null}]}`, "get", vectordata.ErrInvalidRecord},
 		{"null coordinate", description, `{"code":0,"data":[{"key":"k","body":null,"vec":[1,null]}]}`, "get", vectordata.ErrInvalidRecord},
 		{"short vector", description, `{"code":0,"data":[{"key":"k","body":null,"vec":[1]}]}`, "get", vectordata.ErrDimensionMismatch},
 		{"omitted text", description, `{"code":0,"data":[{"key":"k","vec":[1,0]}]}`, "get", vectordata.ErrInvalidRecord},
